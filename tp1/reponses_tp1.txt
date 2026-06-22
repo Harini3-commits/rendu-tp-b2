@@ -1,0 +1,26 @@
+# TP1 — Diagnostic du Dockerfile cassé
+Nom : Harini Chandracoumar
+
+1 Ligne: ENV API_KEY=..., ENV DB_PASSWORD=..., ENV DB_HOST=...
+   Problème: Secrets de production codés en dur dans l'image via ENV.
+   Conséquence: Fuite possible des secrets (docker inspect, shell), gros risque de sécurité.
+
+2 Ligne: COPY . . puis RUN npm install
+   Problème: Mauvais ordre pour le cache Docker, npm install après copie complète du code.
+   Conséquence: npm install est relancé à chaque modification du code, builds lents et non optimisés.
+
+3 Ligne: FROM node:18
+   Problème: Image de base lourde (pas alpine).
+   Conséquence: Image trop grosse, plus lente à transférer et à déployer, difficile de passer sous 200MB.
+
+4 Ligne: (aucune directive USER)
+   Problème: L'application tourne en root par défaut dans le container.
+   Conséquence: Si l'app est compromise, l'attaquant a les droits root dans le container, impact sécurité important.
+
+5 Ligne: RUN apt-get update && apt-get install -y curl wget vim git htop net-tools
+   Problème: Installation d'outils système inutiles pour l'exécution de l'app.
+   Conséquence: Image plus lourde, plus de packages donc plus de vulnérabilités potentielles.
+
+6 Ligne: COPY . . (sans .dockerignore)
+   Problème: Aucun .dockerignore, tout le dossier est envoyé dans l'image (node_modules, logs, .git, etc.).
+   Conséquence: Contexte de build énorme, image plus lourde, risque d'embarquer des fichiers sensibles ou inutiles.
