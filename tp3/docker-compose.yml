@@ -1,0 +1,30 @@
+services:
+  backend:
+    build: ./backend
+    container_name: tp3-backend
+    environment:
+      BACKEND_PORT: ${BACKEND_PORT:-3001}
+      REDIS_HOST: cache
+      REDIS_PORT: 6379
+    ports:
+      - "3001:3001"
+    depends_on:
+      - cache
+
+  frontend:
+    build: ./frontend
+    container_name: tp3-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+  cache:
+    image: redis:7-alpine
+    container_name: tp3-cache
+    command: [ "redis-server", "--appendonly", "yes" ]
+    volumes:
+      - redis_data:/data
+
+volumes:
+  redis_data:
