@@ -1,0 +1,58 @@
+# TP2 — Docker Compose : stack multi-services
+
+## 1. Objectif
+Mettre en place une stack Docker Compose avec :
+- une API Node.js,
+- une base PostgreSQL,
+- un frontend Nginx,
+- Adminer pour administrer la base.
+
+## 2. Fichiers créés ou modifiés
+- docker-compose.yml
+- .env
+- tp2/README.md
+- éventuellement les Dockerfile de api et frontend si nécessaire
+
+## 3. Services configurés
+### database
+- Image utilisée : postgres:16-alpine
+- Port non exposé sur l’hôte
+- Volume nommé pour la persistance des données
+
+### api
+- Build depuis ./api
+- Port exposé : 3000
+- Connexion à la base via le nom de service `database`
+- Redémarrage : `restart: on-failure`
+
+### frontend
+- Build depuis ./frontend
+- Port exposé : 8080:80
+
+### adminer
+- Image utilisée : adminer
+- Port exposé : 8081:8080
+- Serveur par défaut : `database`
+
+## 4. Variables d’environnement
+Fichier `.env` utilisé :
+- DB_NAME=tp2db
+- DB_USER=tp2user
+- DB_PASSWORD=change-me
+
+## 5. Commandes utilisées
+- `docker compose up --build`
+- `docker compose ps`
+- `docker compose logs -f`
+- `docker compose down`
+- `docker compose up -d`
+
+## 6. Vérifications effectuées
+- Le frontend est accessible sur `http://localhost:8080`
+- L’API répond sur `http://localhost:3000/health`
+- Adminer est accessible sur `http://localhost:8081`
+- La base PostgreSQL n’est pas exposée directement sur l’hôte
+- Les données persistent grâce au volume nommé
+
+## 7. Résultat
+La stack démarre correctement avec Docker Compose et les 4 services fonctionnent ensemble.

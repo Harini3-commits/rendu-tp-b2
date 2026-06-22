@@ -1,0 +1,61 @@
+version: "3.9"
+
+services:
+  database:
+    image: postgres:16-alpine
+    container_name: tp2-database
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - tp2-network
+
+  api:
+    build: ./api
+    container_name: tp2-api
+    depends_on:
+      - database
+    environment:
+      DB_HOST: database
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    restart: on-failure
+    networks:
+      - tp2-network
+
+  frontend:
+    build: ./frontend
+    container_name: tp2-frontend
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+    networks:
+      - tp2-network
+
+  adminer:
+    image: adminer:latest
+    container_name: tp2-adminer
+    depends_on:
+      - database
+    environment:
+      ADMINER_DEFAULT_SERVER: database
+    ports:
+      - "8081:8080"
+    networks:
+      - tp2-network
+
+volumes:
+  db_data:
+
+networks:
+  tp2-network:
+    driver: bridge
